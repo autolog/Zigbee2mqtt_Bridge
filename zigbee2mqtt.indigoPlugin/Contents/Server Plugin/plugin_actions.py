@@ -277,7 +277,7 @@ class ActionsMixin:
                             else:
                                 action_ui = "dim"
                         new_brightness_ui = f"{new_brightness}%"
-                        new_brightness_255 = int((new_brightness * 255) / 100)
+                        new_brightness_255 = round((new_brightness * 255) / 100)
                         topic_payload = f'{{"brightness": {new_brightness_255}}}'
                         self.publish_zigbee_topic(zigbee_coordinator_ieee, friendly_name, topic, topic_payload)
 
@@ -291,7 +291,7 @@ class ActionsMixin:
                             else:
                                 action_ui = "dim"
                         new_brightness_ui = f"{new_brightness}%"
-                        new_brightness_255 = int((new_brightness * 255) / 100)
+                        new_brightness_255 = round((new_brightness * 255) / 100)
                         dimmer_number = dev.deviceTypeId[-1]  # Get last character from deviceTypeId i.e. "1", "2" or "3"
                         topic_payload = f'{{"brightness_l{dimmer_number}": {new_brightness_255}}}'
                         self.publish_zigbee_topic(zigbee_coordinator_ieee, friendly_name, topic, topic_payload)
@@ -323,7 +323,7 @@ class ActionsMixin:
                             if new_brightness > 100:
                                 new_brightness = 100
                             brighten_by_ui = f"{brighten_by}%"
-                            new_brightness_255 = int((new_brightness * 255) / 100)
+                            new_brightness_255 = round((new_brightness * 255) / 100)
                             new_brightness_ui = f"{new_brightness}%"
 
                             topic_payload = f'{{"brightness": {new_brightness_255}}}'
@@ -338,7 +338,7 @@ class ActionsMixin:
                             if new_brightness > 100:
                                 new_brightness = 100
                             brighten_by_ui = f"{brighten_by}%"
-                            new_brightness_255 = int((new_brightness * 255) / 100)
+                            new_brightness_255 = round((new_brightness * 255) / 100)
                             new_brightness_ui = f"{new_brightness}%"
                             dimmer_number = dev.deviceTypeId[-1]  # Get last character from deviceTypeId i.e. "1", "2" or "3"
                             topic_payload = f'{{"brightness_l{dimmer_number}": {new_brightness_255}}}'
@@ -376,7 +376,7 @@ class ActionsMixin:
                                 self.logger.info(f"sending \"dim to off\" to \"{dev.name}\"")
                             else:
                                 dim_by_ui = f"{dim_by}%"
-                                new_brightness_255 = int((new_brightness * 255) / 100)
+                                new_brightness_255 = round((new_brightness * 255) / 100)
                                 new_brightness_ui = f"{new_brightness}%"
 
                                 topic_payload = f'{{"brightness": {new_brightness_255}}}'
@@ -397,7 +397,7 @@ class ActionsMixin:
                                 self.logger.info(f"sending \"dim to off\" to \"{dev.name}\"")
                             else:
                                 dim_by_ui = f"{dim_by}%"
-                                new_brightness_255 = int((new_brightness * 255) / 100)
+                                new_brightness_255 = round((new_brightness * 255) / 100)
                                 new_brightness_ui = f"{new_brightness}%"
                                 dimmer_number = dev.deviceTypeId[-1]  # Get last character from deviceTypeId i.e. "1", "2" or "3"
                                 topic_payload = f'{{"brightness_l{dimmer_number}": {new_brightness_255}}}'

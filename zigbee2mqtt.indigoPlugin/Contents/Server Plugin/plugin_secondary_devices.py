@@ -322,10 +322,10 @@ class SecondaryDevicesMixin:
                         primary_props["secondaryDeviceIlluminanceSensor"] = secondary_dev_id
                     case "motionSensorSecondary":
                         primary_props["secondaryDeviceMotionSensor"] = secondary_dev_id
-                    case "multiODimmerSecondary2":
-                        primary_props["secondaryDeviceMultiDimmert2"] = secondary_dev_id
-                    case "multiODimmerSecondary3":
-                        primary_props["secondaryDeviceMultiDimmert3"] = secondary_dev_id
+                    case "multiDimmerSecondary2":
+                        primary_props["secondaryDeviceMultiDimmer2"] = secondary_dev_id
+                    case "multiDimmerSecondary3":
+                        primary_props["secondaryDeviceMultiDimmer3"] = secondary_dev_id
                     case "multiOutletSecondary2":
                         primary_props["secondaryDeviceMultiOutlet2"] = secondary_dev_id
                     case "multiOutletSecondary3":
@@ -359,6 +359,14 @@ class SecondaryDevicesMixin:
 
             else:
                 secondary_dev = indigo.devices[existing_secondary_devices[secondary_device_type_id]]
+
+                # Repair Multi-Dimmer L2/L3 links: before 2026.1.11 a typo meant these were never stored on the primary device
+                if secondary_device_type_id in ("multiDimmerSecondary2", "multiDimmerSecondary3"):
+                    link_property_key = f"secondaryDeviceMultiDimmer{secondary_device_type_id[-1]}"
+                    if primary_props.get(link_property_key, 0) != secondary_dev.id:
+                        primary_props[link_property_key] = secondary_dev.id
+                        primary_dev.replacePluginPropsOnServer(primary_props)
+                        self.logger.info(f"Repaired link from \"{primary_dev.name}\" to secondary dimmer \"{secondary_dev.name}\"")
 
                 if update_device_name:
                     # TODO: Differentiate for Outlet devices L1 thru L5 + Dimmer devices L1 thru L3

@@ -16,12 +16,12 @@ try:
 except ImportError:
     pass
 
-from constants import DEBUG, ZD_ROTATION_VARIABLE, ZD_ROTATION_INITIAL
+from constants import *
 
 class ActionProcessorMixin:
     """Mixin class containing action processing methods."""
 
-    def process_property_action(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_action(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -51,7 +51,7 @@ class ActionProcessorMixin:
                         button_number = action_split[0]  # e.g. "1"
                         button_action = action_split[1]  # e.g. "single"
                     button_state_id = f"button_{button_number}"
-                    number_of_buttons = self.validate_button_count(zd_dev.pluginProps, zd_dev.name)
+                    number_of_buttons = int(zd_dev.pluginProps.get("uspNumberOfButtons", 1))
                     if int(button_number) <= number_of_buttons:
                         self.key_value_lists[zd_dev.id].append({'key': button_state_id, 'value': button_action})
                         if number_of_buttons == 1:
@@ -80,11 +80,11 @@ class ActionProcessorMixin:
                             self.zigbeeLogger.info(f"received \"{zd_dev.name}\" {button_message_ui} [{button_action}] action")
 
                     else:
-                        self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Button {button_number} not supported (device has {number_of_buttons} button(s)). Action '{button_action}' ignored.")
+                        self.zigbeeLogger.warning(f"received \"{zd_dev.name}\" unsupported button {button_number} [{button_action}] action")
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_action_vibration(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_action_vibration(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -101,7 +101,7 @@ class ActionProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_action_remote_audio(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_action_remote_audio(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -132,7 +132,7 @@ class ActionProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_action_remote_dimmer(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_action_remote_dimmer(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -163,7 +163,7 @@ class ActionProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_action_scene_rotary(self, zd_dev: Any, json_payload: Dict[str, Any], zd_dev_internal: Dict[str, Any]) -> None:
+    def process_property_action_scene_rotary(self, zd_dev, json_payload, zd_dev_internal):
         try:
             if not zd_dev.enabled:
                 return
@@ -208,7 +208,7 @@ class ActionProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_action_multi_switch(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_action_multi_switch(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -239,7 +239,7 @@ class ActionProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_action_switch(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_action_switch(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -270,7 +270,7 @@ class ActionProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_action_idle_timer(self, parameters: List[Any]) -> None:
+    def process_property_action_idle_timer(self, parameters):
         try:
             zd_dev_id = parameters[0]
             zd_dev = indigo.devices[zd_dev_id]
@@ -287,10 +287,12 @@ class ActionProcessorMixin:
             zd_dev.updateStateOnServer(button_state_id, "idle")
             zd_dev.updateStateImageOnServer(indigo.kStateImageSel.SensorOff)
 
+            # TODO: Kick off timer to change state to "idle" + set UI image
+
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_angles(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_angles(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -360,7 +362,7 @@ class ActionProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_rotations(self, zd_dev: Any, json_payload: Dict[str, Any], zd_dev_internal: Dict[str, Any]) -> None:
+    def process_property_rotations(self, zd_dev, json_payload, zd_dev_internal):
         try:
             if not zd_dev.enabled:
                 return

@@ -16,22 +16,13 @@ try:
 except ImportError:
     pass
 
-from constants import (
-    DEBUG,
-    INDIGO_NO_SPACE_BEFORE_UNITS,
-    INDIGO_ONE_SPACE_BEFORE_UNITS,
-    INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE,
-    ZD,
-    ZD_PREVIOUS_POWER_LEVEL,
-    ZD_PREVIOUS_POWER_LEVEL_LEFT,
-    ZD_PREVIOUS_POWER_LEVEL_RIGHT,
-)
+from constants import *
 
 
 class SpecializedProcessorMixin:
     """Mixin class containing specialized processing methods."""
 
-    def process_property_energy(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_energy(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -40,10 +31,10 @@ class SpecializedProcessorMixin:
                     energy_units_ui = f" {zd_dev.pluginProps.get('uspEnergyUnits', '')}"
                     try:
                         energy = float(json_payload["energy"])
-                    except ValueError:
+                    except (ValueError, TypeError):
                         return
                     if "accumEnergyTotal" in zd_dev.states:
-                        decimal_places = self.get_decimal_places(zd_dev.pluginProps, "uspEnergyDecimalPlaces", zd_dev.name)
+                        decimal_places = int(zd_dev.pluginProps.get("uspEnergyDecimalPlaces", 0))
                         value, uiValue = self.processDecimalPlaces(energy, decimal_places, energy_units_ui, INDIGO_NO_SPACE_BEFORE_UNITS)
                         if zd_dev.states["accumEnergyTotal"] != value:  # noqa: reference before assignment
                             self.key_value_lists[zd_dev.id].append({'key': 'accumEnergyTotal', 'value': value, 'uiValue': uiValue})
@@ -53,7 +44,7 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_topic_last_seen(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_topic_last_seen(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -65,11 +56,12 @@ class SpecializedProcessorMixin:
                     last_seen = datetime.datetime.utcfromtimestamp(ts).strftime('%Y-%m-%d %H:%M:%S')
                     valid = True
                 except ValueError:
-                    self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Invalid last_seen value '{json_payload['last_seen']}' (expected Unix timestamp). Event ignored.")
+                    self.zigbeeLogger.info(f"received last_seen event with an invalid payload of \"{json_payload['last_seen']}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
                 if valid:
                     if "last_seen" in zd_dev.states:
                         if zd_dev.states["last_seen"] != last_seen:  # noqa: reference before assignment
                             self.key_value_lists[zd_dev.id].append({'key': 'last_seen', 'value': last_seen})
+                            # self.key_value_lists[zd_dev.id].append({'key': 'id', 'value': last_seen})  #TODO: Remove - SQL Logger Test
                             if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev.name}\" last seen {last_seen}")
                         else:
                             if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev.name}\" unchanged last seen {last_seen}")
@@ -77,7 +69,7 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_link_quality(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_link_quality(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -88,7 +80,7 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_power(self, zigbee_coordinator_ieee: str, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_power(self, zigbee_coordinator_ieee, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -98,10 +90,10 @@ class SpecializedProcessorMixin:
                     power_units_ui = f" {zd_dev.pluginProps.get('uspPowerUnits', '')}"
                     try:
                         power = float(json_payload["power"])
-                    except ValueError:
+                    except (ValueError, TypeError):
                         return
-                    minimumPowerLevel = self.get_float_config(zd_dev.pluginProps, "uspPowerMinimumReportingLevel", default=0.0, min_val=0.0, device_name=zd_dev.name)
-                    reportingPowerHysteresis = self.validate_hysteresis(zd_dev.pluginProps, "uspPowerReportingHysteresis", default=6.0, device_name=zd_dev.name)
+                    minimumPowerLevel = float(zd_dev.pluginProps.get("uspPowerMinimumReportingLevel", 0.0))
+                    reportingPowerHysteresis = float(zd_dev.pluginProps.get("uspPowerReportingHysteresis", 6.0))
                     if reportingPowerHysteresis > 0.0:  # noqa [Duplicated code fragment!]
                         reportingPowerHysteresis = reportingPowerHysteresis / 2
 
@@ -124,7 +116,7 @@ class SpecializedProcessorMixin:
                     if report_power_state:
                         self.globals[ZD][zigbee_coordinator_ieee][zd_dev.address][ZD_PREVIOUS_POWER_LEVEL] = power
 
-                    decimal_places = self.get_decimal_places(zd_dev.pluginProps, "uspPowerDecimalPlaces", zd_dev.name)
+                    decimal_places = int(zd_dev.pluginProps.get("uspPowerDecimalPlaces", 0))
                     value, uiValue = self.processDecimalPlaces(power, decimal_places, power_units_ui, INDIGO_NO_SPACE_BEFORE_UNITS)
                     self.key_value_lists[zd_dev.id].append({'key': 'curEnergyLevel', 'value': value, 'uiValue': uiValue})
                     if report_power_state:
@@ -134,7 +126,7 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_power_left_right(self, zigbee_coordinator_ieee: str, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_power_left_right(self, zigbee_coordinator_ieee, zd_dev, json_payload):
         try:
             power_process_list = list()
 
@@ -154,10 +146,10 @@ class SpecializedProcessorMixin:
                     power_units_ui = f" {zd_dev.pluginProps.get(usp_power_units, '')}"
                     try:
                         power = float(json_payload[json_payload_power_state])
-                    except ValueError:
+                    except (ValueError, TypeError):
                         return
-                    minimumPowerLevel = self.get_float_config(zd_dev.pluginProps, f"uspPower{side}MinimumReportingLevel", default=0.0, min_val=0.0, device_name=zd_dev.name)
-                    reportingPowerHysteresis = self.validate_hysteresis(zd_dev.pluginProps, f"uspPower{side}ReportingHysteresis", default=6.0, device_name=zd_dev.name)
+                    minimumPowerLevel = float(zd_dev.pluginProps.get(f"uspPower{side}MinimumReportingLevel", 0.0))
+                    reportingPowerHysteresis = float(zd_dev.pluginProps.get(f"uspPower{side}ReportingHysteresis", 6.0))
                     if reportingPowerHysteresis > 0.0:  # noqa [Duplicated code fragment!]
                         reportingPowerHysteresis = reportingPowerHysteresis / 2
 
@@ -180,7 +172,7 @@ class SpecializedProcessorMixin:
                     if report_power_state:
                         self.globals[ZD][zigbee_coordinator_ieee][zd_dev.address][zd_previous_power_level_contant] = power
 
-                    decimal_places = self.get_decimal_places(zd_dev.pluginProps, f"uspPower{side}DecimalPlaces", zd_dev.name)
+                    decimal_places = int(zd_dev.pluginProps.get(f"uspPower{side}DecimalPlaces", 0))
                     value, uiValue = self.processDecimalPlaces(power, decimal_places, power_units_ui, INDIGO_NO_SPACE_BEFORE_UNITS)
                     self.key_value_lists[zd_dev_to_process.id].append({'key': 'curEnergyLevel', 'value': value, 'uiValue': uiValue})
                     if report_power_state:
@@ -220,44 +212,39 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_radar(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_radar(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
-            # Check for Radar [Presence & Presence Event] e.g. Aqara FP1
-            if "presence" in json_payload and "presence_event" in json_payload:
-                if zd_dev.pluginProps.get("uspPresence", False) and zd_dev.pluginProps.get("uspPresenceEvent", False):
-                    try:
-                        on_off_state = bool(json_payload["presence"])  # Can be null on Zigbee2mqtt startup
-                    except ValueError:
-                        on_off_state = False
-                    presence = json_payload["presence"]
-                    presence_event = json_payload["presence_event"]
-                    if on_off_state == False:
-                        if presence_event in ["enter", "left_enter", "right_enter", "approach"]:
-                            on_off_state = True
-                    on_off_state_ui = "on" if on_off_state == True else "off"
-                    if (zd_dev.states["onOffState"] != on_off_state) or (zd_dev.states["presence"] != presence) or (zd_dev.states["presenceEvent"] != presence_event):
-                        self.key_value_lists[zd_dev.id].append({'key': 'onOffState', 'value': on_off_state, 'uiValue': on_off_state_ui})
-                        self.key_value_lists[zd_dev.id].append({'key': 'presence', 'value': presence})
-                        self.key_value_lists[zd_dev.id].append({'key': 'presenceEvent', 'value': presence_event})
-                        if not bool(zd_dev.pluginProps.get("hidePresenceBroadcast", False)):
-                            self.zigbeeLogger.info(f"received \"{zd_dev.name}\" radar sensor '{on_off_state_ui}', presence '{presence}', presence event '{presence_event}'")
-
-            # Check for just Presence
-            elif "presence" in json_payload:
+            # Check for Radar [Presence & optional Presence Event] e.g. Aqara FP1
+            if "presence" in json_payload:
                 if zd_dev.pluginProps.get("uspPresence", False):
                     try:
                         on_off_state = bool(json_payload["presence"])  # Can be null on Zigbee2mqtt startup
                     except ValueError:
                         on_off_state = False
                     presence = json_payload["presence"]
+                    # The presence event is only processed if enabled for the device; the presenceEvent state does not exist when disabled
+                    process_presence_event = "presence_event" in json_payload and zd_dev.pluginProps.get("uspPresenceEvent", False)
+                    if process_presence_event:
+                        presence_event = json_payload["presence_event"]
+                        if on_off_state == False:
+                            if presence_event in ["enter", "left_enter", "right_enter", "approach"]:
+                                on_off_state = True
                     on_off_state_ui = "on" if on_off_state == True else "off"
-                    if (zd_dev.states["onOffState"] != on_off_state) or (zd_dev.states["presence"] != presence):
+                    state_changed = (zd_dev.states["onOffState"] != on_off_state) or (zd_dev.states["presence"] != presence)
+                    if process_presence_event:
+                        state_changed = state_changed or (zd_dev.states["presenceEvent"] != presence_event)  # noqa: reference before assignment
+                    if state_changed:
                         self.key_value_lists[zd_dev.id].append({'key': 'onOffState', 'value': on_off_state, 'uiValue': on_off_state_ui})
                         self.key_value_lists[zd_dev.id].append({'key': 'presence', 'value': presence})
+                        if process_presence_event:
+                            self.key_value_lists[zd_dev.id].append({'key': 'presenceEvent', 'value': presence_event})  # noqa: reference before assignment
                         if not bool(zd_dev.pluginProps.get("hidePresenceBroadcast", False)):
-                            self.zigbeeLogger.info(f"received \"{zd_dev.name}\" radar sensor '{on_off_state_ui}', presence '{presence}'")
+                            if process_presence_event:
+                                self.zigbeeLogger.info(f"received \"{zd_dev.name}\" radar sensor '{on_off_state_ui}', presence '{presence}', presence event '{presence_event}'")  # noqa: reference before assignment
+                            else:
+                                self.zigbeeLogger.info(f"received \"{zd_dev.name}\" radar sensor '{on_off_state_ui}', presence '{presence}'")
 
             if "presence_detection_options" in json_payload:
                 if zd_dev.pluginProps.get("uspPresenceDetectionOptions", False):
@@ -279,7 +266,7 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_strength(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_strength(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -296,7 +283,7 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_tamper(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_tamper(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -310,7 +297,7 @@ class SpecializedProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_vibration(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_vibration(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -318,6 +305,7 @@ class SpecializedProcessorMixin:
                 if zd_dev.pluginProps.get("uspVibration", False):
                     state_on_off_state = zd_dev.states["onOffState"]
                     state_action = zd_dev.states["action"]
+                    # on_off_state = False if json_payload["vibration"] == True else True  # TODO: Is this needed?
                     on_off_state_ui = "on" if json_payload["vibration"] == True else "off"
                     on_off_state = json_payload["vibration"]
                     if (on_off_state and state_action == "idle") or ((not on_off_state) and state_action != "idle"):
@@ -326,5 +314,7 @@ class SpecializedProcessorMixin:
                             self.key_value_lists[zd_dev.id].append({"key": "action", "value": "idle"})
                         if not bool(zd_dev.pluginProps.get("hideVibrationBroadcast", False)):
                             self.zigbeeLogger.info(f"received \"{zd_dev.name}\" vibration sensor '{on_off_state_ui}' event")
+                    a = 1
+                    b = a + 1
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement

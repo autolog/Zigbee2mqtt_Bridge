@@ -7,7 +7,6 @@
 
 from constants import (
     DEBUG,
-    ROUNDED_KELVINS,
 )
 
 
@@ -65,8 +64,9 @@ class ColorControlMixin:
             if dev.states["colorMode"] != "color_temp":
                 # To force the Zigbee device into White Temperature [Color Temperature] mode, publish the devices current White Temperature
                 white_temperature = dev.whiteTemperature
-                kelvin = min(ROUNDED_KELVINS, key=lambda x: abs(x - white_temperature))
-                mired = int(1000000 / kelvin)
+                if not white_temperature or white_temperature < 0:  # None, zero or negative
+                    white_temperature = 1500  # Matches the lowest value previously snapped to for an unset state
+                mired = round(1000000 / white_temperature)
                 topic_payload = f'{{"color_temp": {mired}}}'
 
                 self.publish_zigbee_topic(zigbee_coordinator_ieee, friendly_name, topic, topic_payload)
@@ -78,7 +78,7 @@ class ColorControlMixin:
                 else:
                     action_ui = "dim"
             white_level_ui = f"{white_level}%"
-            white_level_255 = int((white_level * 255) / 100)
+            white_level_255 = round((white_level * 255) / 100)
             topic_payload = f'{{"brightness": {white_level_255}}}'
             self.publish_zigbee_topic(zigbee_coordinator_ieee, friendly_name, topic, topic_payload)
             self.logger.info(f"sending \"{action_ui} to {white_level_ui}\" to \"{dev.name}\"")
@@ -88,9 +88,9 @@ class ColorControlMixin:
 
     def action_control_device_set_color_levels_white_temperature(self, white_temperature, dev, zigbee_coordinator_ieee, friendly_name, topic):
         try:
-            kelvin = min(ROUNDED_KELVINS, key=lambda x: abs(x - white_temperature))
-            mired = int(1000000 / kelvin)
-            # rgb, kelvin_description = ROUNDED_KELVINS[kelvin]
+            if white_temperature <= 0:
+                white_temperature = 1500  # Matches the lowest value previously snapped to for an unset/invalid request
+            mired = round(1000000 / white_temperature)
             topic_payload = f'{{"color_temp": {mired}}}'
 
             self.publish_zigbee_topic(zigbee_coordinator_ieee, friendly_name, topic, topic_payload)

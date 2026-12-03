@@ -15,13 +15,13 @@ try:
 except ImportError:
     pass
 
-from constants import DEBUG
+from constants import *
 
 
 class StateProcessorMixin:
     """Mixin class containing state processing methods."""
 
-    def process_property_contact(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_contact(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -57,7 +57,7 @@ class StateProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_multi_state(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_multi_state(self, zd_dev, json_payload):
         try:
             if "state_l1" in json_payload and zd_dev.enabled:
                 on_off_state = True if json_payload["state_l1"] == "ON" else False
@@ -81,7 +81,7 @@ class StateProcessorMixin:
                         if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev.name}\" unchanged state Left [On|off] {on_off_state_ui} event")
 
             # v Start of inline process_secondary_switches Function ....
-            def process_secondary_switches(device_type: str, switch: str) -> None:
+            def process_secondary_switches(device_type, switch):
                 try:
                     if device_type == "multiSocket":
                         secondary_device_id_property_key = "secondaryDeviceMultiSocket"
@@ -104,8 +104,8 @@ class StateProcessorMixin:
                     else:
                         return
                     secondary_dev_id = zd_dev.pluginProps.get(secondary_device_id_property_key, 0)
-                    if secondary_dev_id == 0:
-                        return
+                    if not secondary_dev_id or secondary_dev_id not in indigo.devices:
+                        return  # No secondary device configured for this channel
                     secondary_dev = indigo.devices[secondary_dev_id]
                     if not secondary_dev.enabled:
                         return
@@ -139,33 +139,33 @@ class StateProcessorMixin:
             # ^ ... End of inline process_secondary_switches Function
 
             # v Start of inline process_secondary_dimmers Function ....
-            def process_secondary_dimmers(device_type: str, dimmer: str) -> None:
+            def process_secondary_dimmers(device_type, dimmer):
                 try:
                     if device_type == "multiDimmer":
                         secondary_device_id_property_key = f"secondaryDeviceMultiDimmer{dimmer}"
                     else:
                         return
                     secondary_dev_id = zd_dev.pluginProps.get(secondary_device_id_property_key, 0)
-                    if secondary_dev_id == 0:
-                        return
+                    if not secondary_dev_id or secondary_dev_id not in indigo.devices:
+                        return  # No secondary device configured for this channel
                     secondary_dev = indigo.devices[secondary_dev_id]
                     if not secondary_dev.enabled:
                         return
-                    secondary_state_name = f"brightness_l{switch}"
-                    secondary_state_name_ui = f" L{switch}"
+                    secondary_state_name = f"brightness_l{dimmer}"
+                    secondary_state_name_ui = f" L{dimmer}"
                     if secondary_state_name in json_payload:
                         valid = False
                         try:
                             brightness_255 = json_payload[secondary_state_name]
-                            if "state" in json_payload and json_payload["state"] == "OFF":
+                            if json_payload.get(f"state_l{dimmer}") == "OFF":  # This channel's own state, not the main "state"
                                 brightness_255 = 0
-                            brightness_100 = int((brightness_255 / 255) * 100)
-                            if brightness_100 >= 99:
-                                brightness_100 = 100
+                            brightness_100 = round((brightness_255 / 255) * 100)
+                            if brightness_255 > 0:
+                                brightness_100 = max(1, brightness_100)  # A lit device must never read as 0%: Indigo treats brightness 0 as off
                             brightness_100_ui = f"{brightness_100}"
                             valid = True
-                        except ValueError:
-                            self.zigbeeLogger.warning(f"Device '{secondary_dev.name}' [{zd_dev.address}]: Invalid brightness value '{json_payload['brightness']}' (expected integer 0-255). Event ignored.")
+                        except (ValueError, TypeError):
+                            self.zigbeeLogger.info(f"received brightness event with an invalid payload of \"{json_payload[secondary_state_name]}\" for device \"{secondary_dev.name}\". Event discarded and ignored.")
                         if valid:
                             if "brightnessLevel" in secondary_dev.states:
                                 if secondary_dev.states["brightnessLevel"] != brightness_100:  # noqa: reference before assignment
@@ -190,7 +190,7 @@ class StateProcessorMixin:
                                         if self.globals[DEBUG]: self.zigbeeLogger.info(
                                             f"received \"{secondary_dev.name}\" unchanged brightness level {brightness_100_ui}")  # noqa: reference before assignment
                             else:
-                                self.zigbeeLogger.error(f"Device '{secondary_dev.name}': State 'brightnessLevel' not found. Device may need reconfiguration.")  # noqa: reference before assignment
+                                self.zigbeeLogger.error(f"received \"{secondary_dev.name}\" status update of \"{brightness_100_ui}\" for missing brightnessLevel state.")  # noqa: reference before assignment
 
                 except Exception as exception_error:
                     self.exception_handler(exception_error, True)  # Log error and display failing statement
@@ -215,12 +215,13 @@ class StateProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_occupancy(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_occupancy(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
             if "occupancy" in json_payload:
                 if zd_dev.pluginProps.get("uspOccupancy", False):
+                    # on_off_state = False if json_payload["occupancy"] == True else True  # TODO: Is this needed?
                     on_off_state_ui = "on" if json_payload["occupancy"] == True else "off"
                     on_off_state = json_payload["occupancy"]
                     if zd_dev.states["onOffState"] != on_off_state:
@@ -230,7 +231,7 @@ class StateProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_state(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_state(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return

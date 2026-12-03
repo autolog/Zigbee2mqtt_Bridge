@@ -23,13 +23,13 @@ try:
 except ImportError:
     pass
 
-from constants import DEBUG
+from constants import *
 
 
 class DimmerProcessorMixin:
     """Mixin class containing dimmer processing methods."""
 
-    def process_property_brightness(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_brightness(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -39,13 +39,13 @@ class DimmerProcessorMixin:
                     brightness_255 = json_payload["brightness"]
                     if "state" in json_payload and json_payload["state"] == "OFF":
                         brightness_255 = 0
-                    brightness_100 = int((brightness_255 / 255) * 100)
-                    if brightness_100 >= 99:
-                        brightness_100 = 100
+                    brightness_100 = round((brightness_255 / 255) * 100)
+                    if brightness_255 > 0:
+                        brightness_100 = max(1, brightness_100)  # A lit device must never read as 0%: Indigo treats brightness 0 as off
                     brightness_100_ui = f"{brightness_100}"
                     valid = True
-                except ValueError:
-                    self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Invalid brightness value '{json_payload['brightness']}' (expected integer 0-255). Event ignored.")
+                except (ValueError, TypeError):
+                    self.zigbeeLogger.info(f"received brightness event with an invalid payload of \"{json_payload['brightness']}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
                 if valid:
                     if "brightnessLevel" in zd_dev.states:
                         if zd_dev.states["brightnessLevel"] != brightness_100:  # noqa: reference before assignment
@@ -70,12 +70,12 @@ class DimmerProcessorMixin:
                             if not bool(zd_dev.pluginProps.get("hideDimmerBroadcast", False)):
                                 if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev.name}\" unchanged brightness level {brightness_100_ui}")  # noqa: reference before assignment
                     else:
-                        self.zigbeeLogger.error(f"Device '{zd_dev.name}': State 'brightnessLevel' not found. Device may need reconfiguration.")  # noqa: reference before assignment
+                        self.zigbeeLogger.error(f"received \"{zd_dev.name}\" status update of \"{brightness_100_ui}\" for missing brightnessLevel state.")  # noqa: reference before assignment
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_color(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_color(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -95,9 +95,11 @@ class DimmerProcessorMixin:
                         saturation = int(json_payload["color"]["saturation"])
                         valid = True
                     else:
-                        self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Unknown color format in payload (expected 'xy' or 'hue/saturation'). Event ignored.")
-                except ValueError:
-                    self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Invalid color values (expected numeric brightness/hue/saturation). Event ignored.")
+                        payload = json.dumps(json_payload)
+                        self.zigbeeLogger.info(f"received color event with an unknown payload of \"{payload}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
+                except (ValueError, TypeError):
+                    payload = json.dumps(json_payload)
+                    self.zigbeeLogger.info(f"received color event with an invalid payload of \"{payload}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
                 if valid:
                     try:
                         if color_mode == "xy":
@@ -162,7 +164,7 @@ class DimmerProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_color_mode(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_color_mode(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -176,15 +178,16 @@ class DimmerProcessorMixin:
                     elif color_mode == "color_temp":
                         derived_color_mode = "color_temp"
                         valid = True
-                except (KeyError, TypeError, ValueError):
-                    self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Invalid color_mode value (expected 'xy' or 'color_temp'). Event ignored.")
+                except:
+                    payload = json.dumps(json_payload)
+                    self.zigbeeLogger.info(f"received color mode with an invalid payload of \"{payload}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
                 if valid:
                     self.key_value_lists[zd_dev.id].append({"key": "colorMode", "value": derived_color_mode})  # noqa: reference before assignment
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_color_temp(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_color_temp(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -193,11 +196,11 @@ class DimmerProcessorMixin:
                 try:
                     brightness = int(json_payload["brightness"])
                     color_temp_mired = int(json_payload["color_temp"])
-                    white_temperature = int(1000000 / color_temp_mired)  # noqa: reference before assignment
+                    white_temperature = round(1000000 / color_temp_mired)  # noqa: reference before assignment
                     white_temperature_ui = f"{white_temperature}°K"  # noqa: reference before assignment
                     valid = True
-                except ValueError:
-                    self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Invalid color temperature values (expected numeric brightness/color_temp). Event ignored.")
+                except (ValueError, TypeError, ZeroDivisionError):
+                    self.zigbeeLogger.info(f"received color event with an invalid payload of \"{json_payload['brightness']}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
                 if valid:
                     if zd_dev.states["whiteTemperature"] != white_temperature:  # noqa: reference before assignment
                         self.key_value_lists[zd_dev.id].append({"key": "whiteTemperature", "value": white_temperature, "uiValue": white_temperature_ui})  # noqa: reference before assignment
@@ -210,7 +213,7 @@ class DimmerProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
-    def process_property_position(self, zd_dev: Any, json_payload: Dict[str, Any]) -> None:
+    def process_property_position(self, zd_dev, json_payload):
         try:
             if not zd_dev.enabled:
                 return
@@ -219,8 +222,8 @@ class DimmerProcessorMixin:
                 try:
                     position = int(json_payload["position"])
                     valid = True
-                except ValueError:
-                    self.zigbeeLogger.warning(f"Device '{zd_dev.name}' [{zd_dev.address}]: Invalid position value '{json_payload['position']}' (expected integer 0-100). Event ignored.")
+                except (ValueError, TypeError):
+                    self.zigbeeLogger.info(f"received position event with an invalid payload of \"{json_payload['position']}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
                 if valid:
                     if "brightnessLevel" in zd_dev.states:
                         if zd_dev.states["brightnessLevel"] != position:  # noqa: reference before assignment
@@ -245,7 +248,7 @@ class DimmerProcessorMixin:
                             if not bool(zd_dev.pluginProps.get("hidePositionBroadcast", False)):
                                 if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev.name}\" unchanged position {position}%")  # noqa: reference before assignment
                     else:
-                        self.zigbeeLogger.error(f"Device '{zd_dev.name}': State 'brightnessLevel' not found. Device may need reconfiguration.")  # noqa: reference before assignment
+                        self.zigbeeLogger.error(f"received \"{zd_dev.name}\" position update of \"{position}\" for missing brightnessLevel state.")  # noqa: reference before assignment
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
