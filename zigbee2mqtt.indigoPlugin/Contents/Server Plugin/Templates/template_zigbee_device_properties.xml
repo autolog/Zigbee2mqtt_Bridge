@@ -31,6 +31,7 @@
     <Field id="zigbeePropertyHvacState" type="checkbox" defaultValue="false" hidden="true" />
     <Field id="zigbeePropertyIlluminance" type="checkbox" defaultValue="false" hidden="true" />
     <Field id="zigbeePropertyLinkQuality" type="checkbox" defaultValue="false" hidden="true" />
+    <Field id="zigbeePropertyLightLevel" type="checkbox" defaultValue="false" hidden="true" />
 
     <Field id="zigbeePropertyMultiSwitchAction" type="checkbox" defaultValue="false" hidden="true" />
 
@@ -581,6 +582,23 @@
            visibleBindingId="zigbeePropertyLinkQuality" visibleBindingValue="true"><Label/></Field>
     <Field id="separator-uspLinkQuality" type="separator" alwaysUseInDialogHeightCalc="true"
            visibleBindingId="zigbeePropertyLinkQuality" visibleBindingValue="true"/>
+
+    <!-- Light Level -->
+    <Field id="space-header-uspLightLevel" type="label"
+           visibleBindingId="zigbeePropertyLightLevel" visibleBindingValue="true"><Label/></Field>
+    <Field id="header-uspLightLevel" type="label" alwaysUseInDialogHeightCalc="true" fontColor="orange"
+            visibleBindingId="zigbeePropertyLightLevel" visibleBindingValue="true">
+        <Label>Light Level</Label>
+    </Field>
+    <Field id="uspLightLevel" type="checkbox" defaultValue="false"
+           visibleBindingId="zigbeePropertyLightLevel" visibleBindingValue="true">
+        <Label>Light Level:</Label>
+        <Description>Associated with Zigbee 'light_level' Property</Description>
+    </Field>
+    <Field id="space-uspLightLevel" type="label"
+           visibleBindingId="zigbeePropertyLightLevel" visibleBindingValue="true"><Label/></Field>
+    <Field id="separator-uspLightLevel" type="separator" alwaysUseInDialogHeightCalc="true"
+           visibleBindingId="zigbeePropertyLightLevel" visibleBindingValue="true"/>
 
     <!-- Occupancy -->
     <Field id="space-header-uspOccupancy" type="label"
@@ -1628,6 +1646,14 @@
     </Field>
     <Field id="space-hideMotionBroadcast" type="label"
            visibleBindingId="uspOccupancy" visibleBindingValue="true"><Label/></Field>
+
+    <!-- Light Level -->
+    <Field id="hideLightLevelBroadcast" type="checkbox" defaultValue="false"
+        visibleBindingId="uspLightLevel" visibleBindingValue="true">
+        <Description>Hide light level message broadcasts in Event Log</Description>
+    </Field>
+    <Field id="space-hideLightLevelBroadcast" type="label"
+           visibleBindingId="uspLightLevel" visibleBindingValue="true"><Label/></Field>
 
     <!-- On / Off -->
     <Field id="hideOnOffBroadcast" type="checkbox" defaultValue="false"

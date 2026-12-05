@@ -325,6 +325,7 @@ class ConfigUIMixin:
                     plugin_props["zigbeePropertyIlluminance"] = False
                     plugin_props["zigbeePropertyHvacMode"] = False
                     plugin_props["zigbeePropertyLinkQuality"] = False
+                    plugin_props["zigbeePropertyLightLevel"] = False
                     plugin_props["zigbeePropertyOccupancy"] = False
                     plugin_props["zigbeePropertyOnOff"] = False
                     plugin_props["zigbeePropertyMultiSwitchAction"] = False
@@ -378,6 +379,7 @@ class ConfigUIMixin:
                     plugin_props["uspHvacState"] = False
                     plugin_props["uspIlluminance"] = False
                     plugin_props["uspLinkQuality"] = False
+                    plugin_props["uspLightLevel"] = False
                     plugin_props["uspOccupancy"] = False
                     plugin_props["uspOnOff"] = False
                     plugin_props["uspPosition"] = False
