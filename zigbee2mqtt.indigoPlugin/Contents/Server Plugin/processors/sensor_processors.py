@@ -19,7 +19,7 @@ from constants import *
 
 
 class SensorProcessorMixin:
-    """Mixin class containing sensor processing methods (battery, humidity, illuminance, pressure, temperature, voltage)."""
+    """Mixin class containing sensor processing methods (battery, humidity, illuminance, pressure, soil moisture, temperature, voltage)."""
 
     def process_property_battery(self, zd_dev, json_payload):
         try:
@@ -213,6 +213,49 @@ class SensorProcessorMixin:
                             if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev_to_process.name}\" unchanged pressure level {ui_pressure_value}")
                 else:
                     self.zigbeeLogger.error(f"received \"{zd_dev_to_process.name}\" status update of \"{ui_pressure_value}\" for missing pressure state.")
+
+        except Exception as exception_error:
+            self.exception_handler(exception_error, True)  # Log error and display failing statement
+
+    def process_property_soil_moisture(self, zd_dev, json_payload):
+        try:
+            if not zd_dev.pluginProps.get("uspSoilMoisture", False) or not "soil_moisture" in json_payload:
+                return
+
+            # Soil moisture is only ever the primary device's Main UI State or an Additional State -
+            #   there is no soilSensorSecondary device type, so no secondary device handling is needed.
+            uspSoilMoistureIndigo = zd_dev.pluginProps.get("uspSoilMoistureIndigo", INDIGO_PRIMARY_DEVICE_MAIN_UI_STATE)
+            zd_dev_to_process = zd_dev
+            state_to_update = "sensorValue"  # Primary device - Main UI State
+            if uspSoilMoistureIndigo == INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE:
+                state_to_update = "soilMoisture"  # Primary device - Additional State
+
+            if not zd_dev_to_process.enabled:
+                return
+
+            try:
+                soil_moisture = float(json_payload["soil_moisture"])
+                valid = True
+            except (ValueError, TypeError):
+                self.zigbeeLogger.warning(f"received soil moisture event with an invalid payload of \"{json_payload['soil_moisture']}\" for device \"{zd_dev_to_process.name}\". Event discarded and ignored.")
+                valid = False
+
+            if valid:
+                decimal_places = int(zd_dev.pluginProps.get("uspSoilMoistureDecimalPlaces", 0))
+                soil_moisture_units_ui = zd_dev.pluginProps.get("uspSoilMoistureUnits", "%")
+                soil_moisture_value, ui_soil_moisture_value = self.processDecimalPlaces(soil_moisture, decimal_places, soil_moisture_units_ui, INDIGO_ONE_SPACE_BEFORE_UNITS)
+                if state_to_update in zd_dev_to_process.states:
+                    if zd_dev_to_process.states[state_to_update] != soil_moisture_value:
+                        if state_to_update == "sensorValue":
+                            zd_dev_to_process.updateStateImageOnServer(indigo.kStateImageSel.HumiditySensor)
+                        self.key_value_lists[zd_dev_to_process.id].append({'key': state_to_update, 'value': soil_moisture_value, 'uiValue': ui_soil_moisture_value})
+                        if not bool(zd_dev.pluginProps.get("hideSoilMoistureBroadcast", False)):
+                            self.zigbeeLogger.info(f"received \"{zd_dev_to_process.name}\" soil moisture {ui_soil_moisture_value}")
+                    else:
+                        if not bool(zd_dev.pluginProps.get("hideSoilMoistureBroadcast", False)):
+                            if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev_to_process.name}\" unchanged soil moisture {ui_soil_moisture_value}")
+                else:
+                    self.zigbeeLogger.error(f"received \"{zd_dev_to_process.name}\" status update of \"{ui_soil_moisture_value}\" for missing soilMoisture state.")
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement

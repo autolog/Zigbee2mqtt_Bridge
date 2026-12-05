@@ -761,6 +761,14 @@ class ThreadZigbeeHandler(threading.Thread,
                         self.process_property_action_scene_rotary(zd_dev, json_payload, self.globals[ZD][zigbee_coordinator_ieee][zigbee_device_ieee])
                     self.process_property_rotations(zd_dev, json_payload, self.globals[ZD][zigbee_coordinator_ieee][zigbee_device_ieee])
 
+                case "soilSensor":
+                    self.process_property_battery(zd_dev, json_payload)
+                    self.process_property_humidity(zd_dev, json_payload)
+                    self.process_property_illuminance(zd_dev, json_payload)
+                    self.process_property_link_quality(zd_dev, json_payload)
+                    self.process_property_soil_moisture(zd_dev, json_payload)
+                    self.process_property_temperature(zd_dev, json_payload)
+
                 case "switch":
                     if self.globals[ZD][zigbee_coordinator_ieee][zigbee_device_ieee][ZD_MESSAGE_COUNT] > 1:
                         self.process_property_action_switch(zd_dev, json_payload)

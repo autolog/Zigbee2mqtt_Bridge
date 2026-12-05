@@ -138,7 +138,7 @@ ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES = dict()
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["acceleration"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["battery"] = ["button", "contactSensor", "humiditySensor", "illuminanceSensor",
                                                       "motionSensor", "multiSensor", "radarSensor", "remoteAudio", "remoteDimmer", "sceneRotary",
-                                                      "temperatureSensor", "thermostat",
+                                                      "soilSensor", "temperatureSensor", "thermostat",
                                                       "vibrationSensor", "waterLeakSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["action"] = ["button", "multiSwitch", "remoteAudio", "remoteDimmer", "vibrationSensor", "sceneRotary", "switch"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["angles"] = ["vibrationSensor"]
@@ -153,12 +153,12 @@ ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["color_temp"] = ["dimmer"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["contact"] = ["contactSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["dim"] = ["thermostat"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["energy"] = ["outlet"]
-ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["humidity"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "radarSensor", "temperatureSensor", "thermostat"]
-ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["illuminance"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "radarSensor", "temperatureSensor"]
+ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["humidity"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "radarSensor", "soilSensor", "temperatureSensor", "thermostat"]
+ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["illuminance"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "radarSensor", "soilSensor", "temperatureSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["mode"] = ["thermostat"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["linkquality"] = ["blind", "button", "contactSensor", "dimmer", "humiditySensor", "illuminanceSensor",
                                                           "motionSensor", "multiDimmer", "multiOutlet", "multiSensor", "multiSocket", "multiSwitch",
-                                                          "presenceSensor", "outlet", "radarSensor", "remoteAudio", "remoteDimmer", "sceneRotary", "switch",
+                                                          "presenceSensor", "outlet", "radarSensor", "remoteAudio", "remoteDimmer", "sceneRotary", "soilSensor", "switch",
                                                           "temperatureSensor", "thermostat", "vibrationSensor", "waterLeakSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["occupancy"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "temperatureSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["position"] = ["blind"]
@@ -187,13 +187,14 @@ ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["state_right"] = ["multiSocket", "multiS
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["strength"] = ["vibrationSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["onoff"] = ["dimmer", "thermostat", "outlet"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["tamper"] = ["motionSensor", "multiSensor"]
-ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["temperature"] = ["blind", "humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "multiSwitch", "radarSensor", "switch", "temperatureSensor", "thermostat"]
+ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["temperature"] = ["blind", "humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "multiSwitch", "radarSensor", "soilSensor", "switch", "temperatureSensor", "thermostat"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["thermostat-setpoint"] = ["thermostat"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["vibration"] = ["vibrationSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["voltage"] = ["button", "contactSensor", "motionSensor", "outlet", "radarSensor", "temperatureSensor", "vibrationSensor", "waterLeakSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["target_distance"] = ["radarSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["water_leak"] = ["waterLeakSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["refresh"] = ["outlet", "thermostat"]
+ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["soil_moisture"] = ["soilSensor"]
 
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES = dict()
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["button"] = ["action"]
@@ -214,6 +215,7 @@ ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["radarSensor"] = ["presence
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["remoteAudio"] = ["action"]
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["remoteDimmer"] = ["action"]
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["sceneRotary"] = ["action"]
+ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["soilSensor"] = ["soil_moisture"]
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["switch"] = ["action"]
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["temperatureSensor"] = ["temperature"]
 ZD_PRIMARY_INDIGO_DEVICE_TYPES_AND_ZIGBEE_PROPERTIES["thermostat"] = ["temperature"]
@@ -255,6 +257,7 @@ INDIGO_SUPPORTED_SUB_TYPES_BY_DEVICE["outlet"] = ["voltageSensorSecondary", "tem
 
 INDIGO_SUPPORTED_SUB_TYPES_BY_DEVICE["presenceSensor"] = ["illuminanceSensorSecondary"]
 INDIGO_SUPPORTED_SUB_TYPES_BY_DEVICE["radarSensor"] = ["humiditySensorSecondary", "illuminanceSensorSecondary", "temperatureSensorSecondary", "voltageSensorSecondary"]
+INDIGO_SUPPORTED_SUB_TYPES_BY_DEVICE["soilSensor"] = ["humiditySensorSecondary", "illuminanceSensorSecondary", "temperatureSensorSecondary"]
 INDIGO_SUPPORTED_SUB_TYPES_BY_DEVICE["switch"] = ["switchSecondarySingle", "temperatureSensorSecondary"]
 INDIGO_SUPPORTED_SUB_TYPES_BY_DEVICE["temperatureSensor"] = ["humiditySensorSecondary", "illuminanceSensorSecondary", "motionSensorSecondary", "pressureSensorSecondary", "voltageSensorSecondary"]
 INDIGO_SUPPORTED_SUB_TYPES_BY_DEVICE["thermostat"] = ["valveSecondary"]
@@ -344,6 +347,7 @@ INDIGO_PRIMARY_DEVICE_INFO["radarSensor"] = [indigo.kSensorDeviceSubType.Presenc
 INDIGO_PRIMARY_DEVICE_INFO["remoteAudio"] = [indigo.kDeviceSubType.Remote, "Remote [Audio]"]
 INDIGO_PRIMARY_DEVICE_INFO["remoteDimmer"] = [indigo.kDeviceSubType.Remote, "Remote [Dimmer]"]
 INDIGO_PRIMARY_DEVICE_INFO["sceneRotary"] = [indigo.kRelayDeviceSubType.PlugIn, "Button"]
+INDIGO_PRIMARY_DEVICE_INFO["soilSensor"] = [indigo.kSensorDeviceSubType.Humidity, "Soil Moisture"]
 INDIGO_PRIMARY_DEVICE_INFO["switch"] = [indigo.kDeviceSubType.Other, "Switch"]
 INDIGO_PRIMARY_DEVICE_INFO["temperatureSensor"] = [indigo.kSensorDeviceSubType.Temperature, "Temperature"]
 INDIGO_PRIMARY_DEVICE_INFO["thermostat"] = [indigo.kSensorDeviceSubType.Temperature, "Thermostat"]

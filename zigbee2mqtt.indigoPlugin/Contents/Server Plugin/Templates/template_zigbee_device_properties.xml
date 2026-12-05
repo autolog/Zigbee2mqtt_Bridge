@@ -30,6 +30,7 @@
     <Field id="zigbeePropertyHvacMode" type="checkbox" defaultValue="false" hidden="true" />
     <Field id="zigbeePropertyHvacState" type="checkbox" defaultValue="false" hidden="true" />
     <Field id="zigbeePropertyIlluminance" type="checkbox" defaultValue="false" hidden="true" />
+    <Field id="zigbeePropertySoilMoisture" type="checkbox" defaultValue="false" hidden="true" />
     <Field id="zigbeePropertyLinkQuality" type="checkbox" defaultValue="false" hidden="true" />
 
     <Field id="zigbeePropertyMultiSwitchAction" type="checkbox" defaultValue="false" hidden="true" />
@@ -558,6 +559,41 @@
            visibleBindingId="zigbeePropertyIlluminance" visibleBindingValue="true"><Label/></Field>
     <Field id="separator-uspIlluminance" type="separator" alwaysUseInDialogHeightCalc="true"
            visibleBindingId="zigbeePropertyIlluminance" visibleBindingValue="true"/>
+
+   <!-- Soil Moisture -->
+    <Field id="space-header-uspSoilMoisture" type="label"
+           visibleBindingId="zigbeePropertySoilMoisture" visibleBindingValue="true"><Label/></Field>
+    <Field id="header-uspSoilMoisture" type="label" alwaysUseInDialogHeightCalc="true" fontColor="orange"
+            visibleBindingId="zigbeePropertySoilMoisture" visibleBindingValue="true">
+        <Label>Soil Moisture</Label>
+    </Field>
+    <Field id="uspSoilMoisture" type="checkbox" defaultValue="false"
+           visibleBindingId="zigbeePropertySoilMoisture" visibleBindingValue="true">
+        <Label>Soil Moisture:</Label>
+        <Description>Associated with Zigbee 'soil_moisture' Property</Description>
+    </Field>
+    <Field id="uspSoilMoistureIndigo" type="menu" defaultValue="0" visibleBindingId="uspSoilMoisture" visibleBindingValue="true">
+        <Label>Indigo Device / State:</Label>
+        <List class="self" filter="soilSensor" method="list_device_state_menu_options"/>
+    </Field>
+    <Field id="uspSoilMoistureUnits" type="textfield" defaultValue="%"
+           visibleBindingId="uspSoilMoisture" visibleBindingValue="true">
+        <Label>Soil Moisture Units:</Label>
+    </Field>
+    <Field id="uspSoilMoistureDecimalPlaces" type="menu" defaultValue="0"
+           visibleBindingId="uspSoilMoisture" visibleBindingValue="true">
+        <Label>Soil Moisture Decimal Places:</Label>
+        <List>
+            <Option value="0">None [e.g. 1]</Option>
+            <Option value="1">One [e.g. 1.2]</Option>
+            <Option value="2">Two [e.g. 1.23]</Option>
+            <Option value="3">Three [e.g. 1.234]</Option>
+        </List>
+    </Field>
+    <Field id="space-uspSoilMoisture" type="label"
+           visibleBindingId="zigbeePropertySoilMoisture" visibleBindingValue="true"><Label/></Field>
+    <Field id="separator-uspSoilMoisture" type="separator" alwaysUseInDialogHeightCalc="true"
+           visibleBindingId="zigbeePropertySoilMoisture" visibleBindingValue="true"/>
 
     <!-- Link Quality -->
     <Field id="space-header-uspLinkQuality" type="label"
@@ -1620,6 +1656,12 @@
     </Field>
     <Field id="space-hideIlluminanceBroadcast" type="label"
            visibleBindingId="uspIlluminance" visibleBindingValue="true"><Label/></Field>
+
+    <!-- Soil Moisture -->
+    <Field id="hideSoilMoistureBroadcast" type="checkbox" defaultValue="false" visibleBindingId="uspSoilMoisture" visibleBindingValue="true">
+        <Description>Hide soil moisture message broadcasts in Event Log</Description>
+    </Field>
+    <Field id="space-hideSoilMoistureBroadcast" type="label" visibleBindingId="uspSoilMoisture" visibleBindingValue="true"><Label/></Field>
 
     <!-- Motion -->
     <Field id="hideMotionBroadcast" type="checkbox" defaultValue="false"
