@@ -184,6 +184,13 @@ class StateListMixin:
                 if illuminance_state not in state_list:
                     state_list.append(illuminance_state)
 
+            # Soil Moisture State
+            if (bool(dev_plugin_props.get("uspSoilMoisture", False)) and
+                    dev_plugin_props.get("uspSoilMoistureIndigo", INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE) == INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE):
+                soil_moisture_state = self.getDeviceStateDictForNumberType("soilMoisture", "Soil Moisture Changed", "Soil Moisture")
+                if soil_moisture_state not in state_list:
+                    state_list.append(soil_moisture_state)
+
             # Pressure State
             if (bool(dev_plugin_props.get("uspPressure", False)) and
                     dev_plugin_props.get("uspPressureIndigo", INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE) == INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE):
@@ -353,6 +360,7 @@ class StateListMixin:
                     (filter == "radarSensor" and type_id == "radarSensor") or
                     (filter == "remoteAudio" and type_id == "remoteAudio") or
                     (filter == "remoteDimmer" and type_id == "remoteDimmer") or
+                    (filter == "soilSensor" and type_id == "soilSensor") or
                     (filter == "stateL1" and type_id == "multiDimmer") or
                     (filter == "stateL1" and type_id == "multiOutlet") or
                     (filter == "stateLeft" and type_id == "multiSocket") or

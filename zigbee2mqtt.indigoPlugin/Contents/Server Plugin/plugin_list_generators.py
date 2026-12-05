@@ -773,6 +773,12 @@ class ListGeneratorsMixin:
                         else:
                             values_dict["zigbeePropertyOccupancy"] = False
 
+                    case "soil_moisture":
+                        if type_id in ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES[zigbee_device_property]:
+                            values_dict["zigbeePropertySoilMoisture"] = True
+                        else:
+                            values_dict["zigbeePropertySoilMoisture"] = False
+
                     case "onoff":
                         match type_id:
                             case "dimmer":
