@@ -767,6 +767,12 @@ class ListGeneratorsMixin:
                         else:
                             values_dict["zigbeePropertyLinkQuality"] = False
 
+                    case "light_level":
+                        if type_id in ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES[zigbee_device_property]:
+                            values_dict["zigbeePropertyLightLevel"] = True
+                        else:
+                            values_dict["zigbeePropertyLightLevel"] = False
+
                     case "occupancy":
                         if type_id in ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES[zigbee_device_property]:
                             values_dict["zigbeePropertyOccupancy"] = True

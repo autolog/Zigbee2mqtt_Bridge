@@ -156,6 +156,7 @@ ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["energy"] = ["outlet"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["humidity"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "radarSensor", "temperatureSensor", "thermostat"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["illuminance"] = ["humiditySensor", "illuminanceSensor", "motionSensor", "multiSensor", "radarSensor", "temperatureSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["mode"] = ["thermostat"]
+ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["light_level"] = ["humiditySensor", "temperatureSensor"]
 ZD_PROPERTIES_SUPPORTED_BY_DEVICE_TYPES["linkquality"] = ["blind", "button", "contactSensor", "dimmer", "humiditySensor", "illuminanceSensor",
                                                           "motionSensor", "multiDimmer", "multiOutlet", "multiSensor", "multiSocket", "multiSwitch",
                                                           "presenceSensor", "outlet", "radarSensor", "remoteAudio", "remoteDimmer", "sceneRotary", "switch",

@@ -299,6 +299,12 @@ class StateListMixin:
                 if link_quality_state not in state_list:
                     state_list.append(link_quality_state)
 
+            # Light Level State [text value e.g. "dark", "twilight", "bright"]
+            if bool(dev_plugin_props.get("uspLightLevel", False)):
+                light_level_state = self.getDeviceStateDictForStringType("lightLevel", "Light Level Changed", "Light Level")
+                if light_level_state not in state_list:
+                    state_list.append(light_level_state)
+
             # Occupancy State
             if (bool(dev_plugin_props.get("uspOccupancy", False)) and
                     dev_plugin_props.get("uspOccupancyIndigo", INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE) == INDIGO_PRIMARY_DEVICE_ADDITIONAL_STATE):
