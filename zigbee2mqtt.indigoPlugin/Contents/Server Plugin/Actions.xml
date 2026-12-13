@@ -31,4 +31,65 @@
             </Field>
         </ConfigUI>
     </Action>
+    <!-- Headless device creation and reconfiguration for callers outside the Mac client (see plugin_headless_create.py) -->
+    <Action id="listUnallocatedZigbeeDevices" uiPath="hidden">
+        <Name>List Unallocated Zigbee Devices</Name>
+        <CallbackMethod>list_unallocated_zigbee_devices</CallbackMethod>
+        <ConfigUI>
+            <Field id="coordinator_ieee" type="textfield" defaultValue="">
+                <Label>Coordinator IEEE:</Label>
+                <Description>STEP 1 of adding a newly paired Zigbee device to Indigo. Takes no required parameters and changes nothing. Returns every Zigbee device that Zigbee2MQTT knows but that has no Indigo device yet: ieee, friendly_name, vendor, model, the properties it offers, suggested_types and ready. An empty list means nothing is waiting: the device may not have finished pairing in Zigbee2MQTT. Show the user the list and ask which device to add and as which type before calling createIndigoDevice. A listed device may have left the network; ask the user if unsure. coordinator_ieee is only needed when there is more than one Zigbee coordinator.</Description>
+            </Field>
+        </ConfigUI>
+    </Action>
+    <Action id="createIndigoDevice" uiPath="hidden">
+        <Name>Create Indigo Device for Zigbee Device</Name>
+        <CallbackMethod>create_indigo_device</CallbackMethod>
+        <ConfigUI>
+            <Field id="zigbee_device_ieee" type="textfield" defaultValue="">
+                <Label>Zigbee Device IEEE:</Label>
+                <Description>STEP 2 of adding a newly paired Zigbee device. Creates a real Indigo device, so confirm the device, the type and the name with the user first, and call listUnallocatedZigbeeDevices beforehand to get the ieee. Required: zigbee_device_ieee and device_type. All parameters are strings. The call refuses, creating nothing, if the device is unknown, already has an Indigo device, or does not suit the type. On success it returns created_id and created_name; readings, any rename and any secondary devices appear a few seconds later. It never deletes or changes an existing device. To change choices later use reconfigureIndigoDevice, and check type_properties from listUnallocatedZigbeeDevices to tell the user what a type will not include before creating.</Description>
+            </Field>
+            <Field id="device_type" type="textfield" defaultValue="">
+                <Label>Device Type:</Label>
+                <Description>device_type: one of the device's suggested_types from listUnallocatedZigbeeDevices (for example dimmer, outlet, temperatureSensor, motionSensor). When more than one is suggested, ask the user which they want.</Description>
+            </Field>
+            <Field id="name" type="textfield" defaultValue="">
+                <Label>Name:</Label>
+                <Description>name: optional Indigo device name; must not already be in use. Leave empty to use the Zigbee friendly name.</Description>
+            </Field>
+            <Field id="folder_id" type="textfield" defaultValue="">
+                <Label>Folder Id:</Label>
+                <Description>folder_id: optional id of an existing Indigo device folder.</Description>
+            </Field>
+            <Field id="coordinator_ieee" type="textfield" defaultValue=""><Label>Coordinator IEEE:</Label></Field>
+            <Field id="overrides" type="textfield" defaultValue="">
+                <Label>Overrides (JSON):</Label>
+                <Description>overrides: optional JSON object, passed as a string, of dialog choices. Without it every property the device offers that the type supports is used, each as an additional state on the one device. Keys are the plugin's usp field ids; an unknown key is refused with a message. Examples: {"uspHumidityIndigo": "2"} makes humidity its own secondary device ("0" main state, "1" additional state, "2" secondary device); {"uspTemperatureDecimalPlaces": "1"}; {"uspHumidity": false} leaves a property out; {"uspNumberOfButtons": "2"} for a button device. Only ask the user about these when it matters, such as a sensor that reports both temperature and humidity.</Description>
+            </Field>
+            <Field id="dry_run" type="textfield" defaultValue="">
+                <Label>Dry Run:</Label>
+                <Description>dry_run and compare_device_id are for testing only: dry_run "true" creates nothing and needs compare_device_id, the id of an existing Indigo device for the same Zigbee device and type, to compare against. Leave both empty for a normal create.</Description>
+            </Field>
+            <Field id="compare_device_id" type="textfield" defaultValue=""><Label>Compare Device Id:</Label></Field>
+        </ConfigUI>
+    </Action>
+    <Action id="reconfigureIndigoDevice" uiPath="hidden">
+        <Name>Reconfigure Indigo Device for Zigbee Device</Name>
+        <CallbackMethod>reconfigure_indigo_device</CallbackMethod>
+        <ConfigUI>
+            <Field id="device_id" type="textfield" defaultValue="">
+                <Label>Device Id:</Label>
+                <Description>Changes the dialog choices of an EXISTING Indigo device of this plugin, as if the user opened its settings on the Mac, changed something and pressed Save. It changes a real device, so confirm the change with the user first, and always run it with dry_run "true" beforehand and show the user the changes. Required: device_id, the Indigo device id, and overrides unless dry_run is "true". All parameters are strings. The call refuses, changing nothing, if the device does not exist, is not a Zigbee2MQTT device, is not linked to a connected Zigbee coordinator, or the change asks for something the device type cannot do. It never renames and never deletes a device. After a real change, secondary devices and state changes may appear a few seconds after the action returns.</Description>
+            </Field>
+            <Field id="overrides" type="textfield" defaultValue="">
+                <Label>Overrides (JSON):</Label>
+                <Description>overrides: JSON object, passed as a string, of the dialog choices to change; only the keys given are changed. Same format as createIndigoDevice: {"uspHumidityIndigo": "2"} makes humidity its own secondary device ("0" main state, "1" additional state, "2" secondary device); {"uspTemperatureDecimalPlaces": "1"}; {"uspHumidity": false} stops using a property. It cannot add a property the device type does not support, for example power or energy on a dimmer: only the outlet type has those, and ticking such a property is refused with a message naming it. Switching a property away from a secondary device ungroups the existing secondary device and renames it with an UNGROUPED suffix; the user must delete it. Must be a non-empty object unless dry_run is "true".</Description>
+            </Field>
+            <Field id="dry_run" type="textfield" defaultValue="">
+                <Label>Dry Run:</Label>
+                <Description>dry_run: "true" previews the changes and writes nothing; the answer lists changed (key, from, to), added_keys and removed_keys. With an empty overrides it shows what simply re-saving the device would change. Leave empty or "false" to apply the change, which requires the user's confirmation first.</Description>
+            </Field>
+        </ConfigUI>
+    </Action>
 </Actions>

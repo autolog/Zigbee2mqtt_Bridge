@@ -43,6 +43,7 @@ from plugin_actions import ActionsMixin
 from plugin_color_control import ColorControlMixin
 from plugin_config_ui import ConfigUIMixin
 from plugin_device_lifecycle import DeviceLifecycleMixin
+from plugin_headless_create import HeadlessCreateMixin
 from plugin_list_generators import ListGeneratorsMixin
 from plugin_mqtt import MQTTMixin
 from plugin_secondary_devices import SecondaryDevicesMixin
@@ -77,6 +78,7 @@ class Plugin(ActionsMixin,
              ColorControlMixin,
              ConfigUIMixin,
              DeviceLifecycleMixin,
+             HeadlessCreateMixin,
              ListGeneratorsMixin,
              MQTTMixin,
              SecondaryDevicesMixin,
