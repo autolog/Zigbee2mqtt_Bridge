@@ -113,6 +113,15 @@
 		</ConfigUI>
 	</Device>
 
+    <!-- Soil Sensor -->
+    <Device id="soilSensor" type="sensor" subType="indigo.kSensorDeviceSubType.Humidity,ui=Soil Moisture">
+        <Name>Soil Sensor</Name>
+        <ConfigUI>
+            <Template file="Templates/template_zigbee.xml" />
+            <Template file="Templates/template_zigbee_device_properties.xml" />
+		</ConfigUI>
+	</Device>
+
     <!-- Multi-Adapter -->
     <Device id="multiOutlet"  type="relay" subType="indigo.kRelayDeviceSubType.Outlet">
         <Name>Multi-Adapter</Name>

@@ -338,6 +338,7 @@ class ConfigUIMixin:
 
                     plugin_props["zigbeePropertyPresence"] = False
                     plugin_props["zigbeePropertyPressure"] = False
+                    plugin_props["zigbeePropertySoilMoisture"] = False
                     plugin_props["zigbeePropertyRadar"] = False
                     plugin_props["zigbeePropertyRotations"] = False
                     plugin_props["zigbeePropertySceneRotary"] = False
@@ -390,6 +391,7 @@ class ConfigUIMixin:
                     plugin_props["uspRotations"] = False
                     plugin_props["uspSceneRotary"] = False
                     plugin_props["uspSetpoint"] = False
+                    plugin_props["uspSoilMoisture"] = False
                     plugin_props["uspState"] = False
                     plugin_props["uspStateL1"] = False
                     plugin_props["uspStateL2"] = False
@@ -564,6 +566,11 @@ class ConfigUIMixin:
                     usp_primary_device_main_ui_states.append(usp_primary_device_main_ui_state)
                     values_dict[usp_primary_device_main_ui_state] = INDIGO_PRIMARY_DEVICE_MAIN_UI_STATE
 
+                case "soilSensor":
+                    usp_primary_device_main_ui_state = "uspSoilMoistureIndigo"
+                    usp_primary_device_main_ui_states.append(usp_primary_device_main_ui_state)
+                    values_dict[usp_primary_device_main_ui_state] = INDIGO_PRIMARY_DEVICE_MAIN_UI_STATE
+
                 case "switch":
                     usp_primary_device_main_ui_state = "uspSwitchActionIndigo"
                     usp_primary_device_main_ui_states.append(usp_primary_device_main_ui_state)
@@ -606,7 +613,7 @@ class ConfigUIMixin:
                                      "uspOnOffIndigo",
                                      "uspPositionIndigo", "uspPowerIndigo", "uspPowerLeftIndigo", "uspPowerRightIndigo",
                                      "uspPresenceDetectionOptionsIndigo", "uspPirDetectionIndigo", "uspPresenceIndigo", "uspPresenceEventIndigo", "uspPressureIndigo",
-                                     "uspRadarIndigo", "uspRemoteAudioIndigo", "uspRemoteADimmerIndigo", "uspRotationsIndigo",
+                                     "uspRadarIndigo", "uspRemoteAudioIndigo", "uspRemoteADimmerIndigo", "uspRotationsIndigo", "uspSoilMoistureIndigo",
                                      "uspStateIndigo", "uspStateL2Indigo", "uspStateL3Indigo", "uspStateL4Indigo", "uspStateL5Indigo", "uspStateRightIndigo", "uspStateSingleIndigo",
                                      "uspStrengthIndigo", "uspTamperIndigo", "uspTemperatureIndigo", "uspSetpointIndigo", "uspValveIndigo", "uspVibrationIndigo", "uspVoltageIndigo", "uspWaterLeakIndigo"):
                     if usp_field_id not in usp_primary_device_main_ui_states:
@@ -1061,6 +1068,15 @@ class ConfigUIMixin:
                         error_message = "An Indigo Scene Rotary device requires an association to the Zigbee 'action' property"
                         error_dict['uspSceneRotary'] = error_message
                         error_dict["showAlertText"] = error_message
+
+                case "soilSensor":
+                    # Soil Sensor validation and option settings
+                    if not values_dict.get("uspSoilMoisture", False):
+                        error_message = "An Indigo Soil Sensor device requires an association to the Zigbee 'soil_moisture' property"
+                        error_dict['uspSoilMoisture'] = error_message
+                        error_dict["showAlertText"] = error_message
+                    else:
+                        values_dict["SupportsSensorValue"] = True
 
                 case "switch":
                     # Switch validation and option settings

@@ -47,6 +47,11 @@ class SecondaryDevicesMixin:
                     dev.subType = indigo.kSensorDeviceSubType.Illuminance
                     dev.replaceOnServer()
 
+            elif dev.deviceTypeId == "soilSensor":
+                if dev.subType != indigo.kSensorDeviceSubType.Humidity:
+                    dev.subType = indigo.kSensorDeviceSubType.Humidity
+                    dev.replaceOnServer()
+
             elif dev.deviceTypeId == "multiDimmer" or dev.deviceTypeId == "multiDimmerSecondary2" or dev.deviceTypeId == "multiDimmerSecondary3":
                 if dev.subType != indigo.kDimmerDeviceSubType.Dimmer:
                     dev.subType = indigo.kDimmerDeviceSubType.Dimmer
