@@ -20,7 +20,7 @@
 	<key>LoadPriority</key>
 	<integer>104</integer>
 	<key>PluginVersion</key>
-	<string>2026.1.11</string>
+	<string>2026.1.12</string>
 	<key>ServerApiVersion</key>
 	<string>3.4</string>
 </dict>

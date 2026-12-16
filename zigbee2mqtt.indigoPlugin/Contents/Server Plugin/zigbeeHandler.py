@@ -569,19 +569,25 @@ class ThreadZigbeeHandler(threading.Thread,
             elif topics_list[last_topic_index] in ["report_mode", "reporting_interval", "reporting_threshold", "sampling", "sampling_period"]:  # removes any topics ending in '/set' or '/get' or '/action'. Note: '/action' is added if Home Assistant Integration is enabled in Zigbee2mqtt settings
                 # Fix for Aqara FP300-1 which has extra topics that we want to ignore
                 return
-            elif topics_list[last_topic_index] == "level":
-                # Zigbee2mqtt also publishes the 'light_level' property of the Shelly BLU H&T Display ZB as '<friendly name>/level' with
-                #   a payload of {"light": "..."}. The property is already in the main device message, so ignore the extra topic.
-                return
+
+            # Zigbee2mqtt also publishes the 'light_level' property of the Shelly BLU H&T Display ZB as '<friendly name>/level' with
+            #   a payload of {"light": "..."}. The property is already in the main device message, so that extra message is ignored below.
+            #   It is recognised by having no 'device' key, so a real device whose friendly name ends in '/level' is still processed.
+            is_level_topic = topics_list[last_topic_index] == "level"
 
             try:
                 json_payload = json.loads(payload)
             except (ValueError, json.JSONDecodeError):
+                if is_level_topic:
+                    return
                 if payload == "":
                     self.zigbeeLogger.error(f"handle_zigbee_device_topics. Invalid JSON: Topic: {topics}, payload is missing")
                 else:
                     self.zigbeeLogger.error(f"handle_zigbee_device_topics. Invalid JSON: Topic: {topics}, payload: {payload}")
                 return
+
+            if is_level_topic and (not isinstance(json_payload, dict) or "device" not in json_payload):
+                return  # The extra '<friendly name>/level' message - see above
 
             if "device" not in json_payload or "ieeeAddr" not in json_payload["device"]:
                 if len(payload) > 0:
