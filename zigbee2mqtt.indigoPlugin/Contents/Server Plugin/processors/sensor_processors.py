@@ -168,6 +168,35 @@ class SensorProcessorMixin:
         except Exception as exception_error:
             self.exception_handler(exception_error, True)  # Log error and display failing statement
 
+    def process_property_light_level(self, zd_dev, json_payload):
+        try:
+            if not zd_dev.pluginProps.get("uspLightLevel", False) or not "light_level" in json_payload:
+                return
+
+            # Light level is a text value (e.g. "dark", "twilight", "bright") and is only ever an Additional State
+            #   on the primary device - there is no secondary device handling.
+            if not zd_dev.enabled:
+                return
+
+            light_level = json_payload["light_level"]
+            if not isinstance(light_level, str) or light_level == "":  # Can be null on Zigbee2mqtt startup
+                self.zigbeeLogger.warning(f"received light level event with an invalid payload of \"{light_level}\" for device \"{zd_dev.name}\". Event discarded and ignored.")
+                return
+
+            if "lightLevel" in zd_dev.states:
+                if zd_dev.states["lightLevel"] != light_level:
+                    self.key_value_lists[zd_dev.id].append({'key': 'lightLevel', 'value': light_level})
+                    if not bool(zd_dev.pluginProps.get("hideLightLevelBroadcast", False)):
+                        self.zigbeeLogger.info(f"received \"{zd_dev.name}\" light level '{light_level}'")
+                else:
+                    if not bool(zd_dev.pluginProps.get("hideLightLevelBroadcast", False)):
+                        if self.globals[DEBUG]: self.zigbeeLogger.info(f"received \"{zd_dev.name}\" unchanged light level '{light_level}'")
+            else:
+                self.zigbeeLogger.error(f"received \"{zd_dev.name}\" status update of \"{light_level}\" for missing lightLevel state.")
+
+        except Exception as exception_error:
+            self.exception_handler(exception_error, True)  # Log error and display failing statement
+
     def process_property_pressure(self, zd_dev, json_payload):
         try:
             if not zd_dev.pluginProps.get("uspPressure", False) or not "pressure" in json_payload:

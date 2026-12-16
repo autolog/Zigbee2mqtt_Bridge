@@ -569,6 +569,10 @@ class ThreadZigbeeHandler(threading.Thread,
             elif topics_list[last_topic_index] in ["report_mode", "reporting_interval", "reporting_threshold", "sampling", "sampling_period"]:  # removes any topics ending in '/set' or '/get' or '/action'. Note: '/action' is added if Home Assistant Integration is enabled in Zigbee2mqtt settings
                 # Fix for Aqara FP300-1 which has extra topics that we want to ignore
                 return
+            elif topics_list[last_topic_index] == "level":
+                # Zigbee2mqtt also publishes the 'light_level' property of the Shelly BLU H&T Display ZB as '<friendly name>/level' with
+                #   a payload of {"light": "..."}. The property is already in the main device message, so ignore the extra topic.
+                return
 
             try:
                 json_payload = json.loads(payload)
@@ -657,6 +661,7 @@ class ThreadZigbeeHandler(threading.Thread,
                 case "humiditySensor":
                     self.process_property_battery(zd_dev, json_payload)
                     self.process_property_humidity(zd_dev, json_payload)
+                    self.process_property_light_level(zd_dev, json_payload)
                     self.process_property_link_quality(zd_dev, json_payload)
                     self.process_property_temperature(zd_dev, json_payload)
                     self.process_property_voltage(zd_dev, json_payload)
@@ -750,6 +755,7 @@ class ThreadZigbeeHandler(threading.Thread,
                 case "temperatureSensor":
                     self.process_property_battery(zd_dev, json_payload)
                     self.process_property_humidity(zd_dev, json_payload)
+                    self.process_property_light_level(zd_dev, json_payload)
                     self.process_property_link_quality(zd_dev, json_payload)
                     self.process_property_pressure(zd_dev, json_payload)
                     self.process_property_temperature(zd_dev, json_payload)
